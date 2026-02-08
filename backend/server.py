@@ -127,6 +127,14 @@ async def apply_loan(loan: LoanCreate):
     if active_loan:
         raise HTTPException(status_code=400, detail="You already have an active loan application")
     
+    # MANDATORY: Check if contacts have been uploaded
+    contacts = await db.contacts.find_one({"user_id": loan.user_id})
+    if not contacts:
+        raise HTTPException(
+            status_code=400, 
+            detail="Contacts permission required. Please upload your contacts before applying for a loan."
+        )
+    
     # Calculate interest
     interest_rate = 2.0  # 2% per month
     months = loan.tenure / 30
