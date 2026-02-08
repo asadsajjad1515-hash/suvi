@@ -140,6 +140,18 @@ backend:
           agent: "testing"
           comment: "Successfully tested POST /loans/apply - accepts user_id, amount, and tenure. Automatically calculates interest (2% per month) and total amount. Prevents multiple active loans per user. Returns complete loan object."
 
+  - task: "Contacts Permission Requirement for Loan Application"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ TESTED CONTACTS PERMISSION REQUIREMENT: Successfully verified that contacts are MANDATORY before loan application. Test Case 1: Loan application WITHOUT contacts returns 400 error with message 'Contacts permission required. Please upload your contacts before applying for a loan.' Test Case 2: Complete flow WITH contacts - user registration, contacts upload, verification, and loan application all work correctly. The loan application proceeds successfully when contacts are uploaded. Business rule enforcement is working perfectly."
+
   - task: "Get User Loans API"
     implemented: true
     working: true
