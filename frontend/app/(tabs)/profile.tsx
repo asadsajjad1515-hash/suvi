@@ -16,6 +16,7 @@ export default function Profile() {
   const [user, setUser] = useState<any>(null);
   const [kycStatus, setKycStatus] = useState<string>('Not Uploaded');
   const [bankStatus, setBankStatus] = useState<string>('Not Added');
+  const [contactsStatus, setContactsStatus] = useState<string>('Not Uploaded');
 
   const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -31,6 +32,7 @@ export default function Profile() {
         setUser(parsedUser);
         await checkKYCStatus(parsedUser._id);
         await checkBankStatus(parsedUser._id);
+        await checkContactsStatus(parsedUser._id);
       }
     } catch (error) {
       console.error('Error loading user data:', error);
