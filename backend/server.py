@@ -326,6 +326,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount admin panel static files
+admin_dist_path = ROOT_DIR.parent / "admin" / "dist"
+if admin_dist_path.exists():
+    app.mount("/admin/assets", StaticFiles(directory=admin_dist_path / "assets"), name="admin-assets")
+    
+    @app.get("/admin{full_path:path}")
+    async def serve_admin(full_path: str):
+        return FileResponse(admin_dist_path / "index.html")
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
