@@ -248,6 +248,13 @@ async def upload_contacts(contacts: ContactsUpload):
     await db.contacts.insert_one(contacts_doc)
     return {"success": True, "message": "Contacts uploaded successfully"}
 
+@api_router.get("/contacts/user/{user_id}")
+async def get_user_contacts(user_id: str):
+    contacts = await db.contacts.find_one({"user_id": user_id})
+    if not contacts:
+        return {"success": True, "contacts": None}
+    return {"success": True, "contacts": serialize_doc(contacts)}
+
 # Admin APIs
 @api_router.post("/admin/login")
 async def admin_login(admin: AdminLogin):
