@@ -82,6 +82,25 @@ export default function Apply() {
 
     setLoading(true);
     try {
+      // Check Contacts first (MANDATORY)
+      const contactsResponse = await fetch(
+        `${EXPO_PUBLIC_BACKEND_URL}/api/contacts/user/${user._id}`
+      );
+      const contactsData = await contactsResponse.json();
+
+      if (!contactsData.contacts) {
+        Alert.alert(
+          'Contacts Permission Required',
+          'You must grant contacts access and upload your contacts before applying for a loan. This is mandatory for loan approval.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Grant Access', onPress: () => router.push('/contacts-permission') },
+          ]
+        );
+        setLoading(false);
+        return;
+      }
+
       // Check KYC status
       const kycResponse = await fetch(
         `${EXPO_PUBLIC_BACKEND_URL}/api/kyc/user/${user._id}`
