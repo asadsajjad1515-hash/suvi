@@ -15,9 +15,10 @@ from datetime import datetime
 BASE_URL = "https://suvidha-loans.preview.emergentagent.com/api"
 print(f"Testing API at: {BASE_URL}")
 
-# Global test data
+# Global test data - using unique mobile with timestamp to avoid conflicts
+import time
 test_user_data = {
-    "mobile": "9876543210",
+    "mobile": f"987654{int(time.time()) % 10000}",
     "name": "Rajesh Kumar"
 }
 
