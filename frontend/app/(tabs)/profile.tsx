@@ -67,6 +67,20 @@ export default function Profile() {
     }
   };
 
+  const checkContactsStatus = async (userId: string) => {
+    try {
+      const response = await fetch(
+        `${EXPO_PUBLIC_BACKEND_URL}/api/contacts/user/${userId}`
+      );
+      const data = await response.json();
+      if (data.contacts && data.contacts.contacts && data.contacts.contacts.length > 0) {
+        setContactsStatus(`Uploaded (${data.contacts.contacts.length})`);
+      }
+    } catch (error) {
+      console.error('Error checking contacts status:', error);
+    }
+  };
+
   const handleLogout = () => {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
       { text: 'Cancel', style: 'cancel' },
