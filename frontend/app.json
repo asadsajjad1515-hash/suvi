@@ -17,9 +17,11 @@
       }
     },
     "android": {
+      "package": "com.suvidha.loanapp",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#000"
+        "backgroundColor": "#7c3aed"
       },
       "edgeToEdgeEnabled": true,
       "permissions": [
