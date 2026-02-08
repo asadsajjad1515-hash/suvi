@@ -101,7 +101,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test all backend API endpoints for the Suvidha loan app to ensure complete functionality"
+user_problem_statement: "Test the Suvidha loan mobile app user flow including registration, login, dashboard, loan application, navigation, and profile screens"
 
 backend:
   - task: "User Registration API"
