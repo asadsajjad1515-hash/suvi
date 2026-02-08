@@ -155,7 +155,12 @@ export default function Profile() {
               </View>
               <View style={styles.menuText}>
                 <Text style={styles.menuTitle}>Contacts Permission</Text>
-                <Text style={styles.menuSubtitle}>Required for loan approval</Text>
+                <Text style={[
+                  styles.menuSubtitle,
+                  contactsStatus.includes('Uploaded') ? { color: '#10b981', fontWeight: '600' } : {}
+                ]}>
+                  {contactsStatus} {contactsStatus === 'Not Uploaded' && '⚠️ Required'}
+                </Text>
               </View>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
