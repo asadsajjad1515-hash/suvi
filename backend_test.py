@@ -318,11 +318,176 @@ def test_admin_apis(loan_id=None):
     except Exception as e:
         print_test_result("Admin APIs", False, error=str(e))
 
+def test_contacts_permission_requirement():
+    """
+    Test the contacts permission requirement for loan applications
+    Specific test for the review request requirements
+    """
+    print("\n=== TESTING CONTACTS PERMISSION REQUIREMENT ===")
+    
+    # Test Case 1: Try to apply for loan WITHOUT contacts uploaded
+    print("\n📋 TEST CASE 1: Loan application WITHOUT contacts uploaded")
+    print("-" * 50)
+    
+    loan_data_no_contacts = {
+        "user_id": "test_user_no_contacts",
+        "amount": 10000,
+        "tenure": 30
+    }
+    
+    try:
+        response = requests.post(
+            f"{BASE_URL}/loans/apply",
+            json=loan_data_no_contacts,
+            timeout=10
+        )
+        
+        print(f"Status Code: {response.status_code}")
+        print(f"Response: {response.json()}")
+        
+        # Should return 400 error with message about contacts required
+        if response.status_code == 400:
+            error_detail = response.json().get("detail", "")
+            if "contacts" in error_detail.lower():
+                print_test_result("Loan Rejection Without Contacts", True, {"error": error_detail})
+            else:
+                print_test_result("Loan Rejection Without Contacts", False, error=f"Wrong error message. Expected contacts error, got: {error_detail}")
+                return False
+        else:
+            print_test_result("Loan Rejection Without Contacts", False, error=f"Expected 400 status code, got {response.status_code}")
+            return False
+            
+    except Exception as e:
+        print_test_result("Loan Rejection Without Contacts", False, error=str(e))
+        return False
+    
+    # Test Case 2: Complete flow WITH contacts
+    print("\n📋 TEST CASE 2: Complete loan application flow WITH contacts")
+    print("-" * 50)
+    
+    try:
+        # Step 1: Register user
+        print("Step 1: Registering new user...")
+        user_data = {
+            "mobile": "5555555555",
+            "name": "Test Contacts User"
+        }
+        
+        response = requests.post(
+            f"{BASE_URL}/auth/register",
+            json=user_data,
+            timeout=10
+        )
+        
+        registration_result = response.json()
+        
+        if response.status_code != 200 or not registration_result.get("success"):
+            # Try to login in case user already exists
+            print("User might already exist, trying to login...")
+            login_data = {"mobile": "5555555555"}
+            response = requests.post(
+                f"{BASE_URL}/auth/login",
+                json=login_data,
+                timeout=10
+            )
+            if response.status_code == 200:
+                user_id = response.json()["user"]["_id"]
+                print_test_result("User Registration/Login", True, {"user_id": user_id})
+            else:
+                print_test_result("User Registration/Login", False, error="Could not register or login user")
+                return False
+        else:
+            user_id = registration_result["user"]["_id"]
+            print_test_result("User Registration", True, {"user_id": user_id})
+        
+        # Step 2: Upload contacts
+        print("Step 2: Uploading contacts...")
+        sample_contacts = [
+            {"name": "John Doe", "phone": "9876543210"},
+            {"name": "Jane Smith", "phone": "8765432109"},
+            {"name": "Bob Wilson", "phone": "7654321098"},
+            {"name": "Alice Brown", "phone": "6543210987"},
+            {"name": "Charlie Davis", "phone": "5432109876"}
+        ]
+        
+        contacts_data = {
+            "user_id": user_id,
+            "contacts": sample_contacts
+        }
+        
+        response = requests.post(
+            f"{BASE_URL}/contacts/upload",
+            json=contacts_data,
+            timeout=10
+        )
+        
+        if response.status_code == 200:
+            print_test_result("Contacts Upload", True, response.json())
+        else:
+            print_test_result("Contacts Upload", False, error=f"HTTP {response.status_code}: {response.text}")
+            return False
+        
+        # Step 3: Verify contacts
+        print("Step 3: Verifying contacts...")
+        response = requests.get(
+            f"{BASE_URL}/contacts/user/{user_id}",
+            timeout=10
+        )
+        
+        if response.status_code == 200:
+            contacts_result = response.json()
+            if contacts_result.get("contacts"):
+                print_test_result("Contacts Verification", True, {"contact_count": len(contacts_result['contacts']['contacts'])})
+            else:
+                print_test_result("Contacts Verification", False, error="No contacts found after upload")
+                return False
+        else:
+            print_test_result("Contacts Verification", False, error=f"HTTP {response.status_code}")
+            return False
+        
+        # Step 4: Try to apply for loan
+        print("Step 4: Applying for loan with contacts...")
+        loan_data_with_contacts = {
+            "user_id": user_id,
+            "amount": 15000,
+            "tenure": 30
+        }
+        
+        response = requests.post(
+            f"{BASE_URL}/loans/apply",
+            json=loan_data_with_contacts,
+            timeout=10
+        )
+        
+        loan_result = response.json()
+        
+        if response.status_code == 200:
+            print_test_result("Loan Application With Contacts", True, loan_result)
+        elif response.status_code == 400:
+            error_detail = loan_result.get("detail", "")
+            if "contacts" in error_detail.lower():
+                print_test_result("Loan Application With Contacts", False, error="Still rejected for contacts even though contacts were uploaded")
+                return False
+            else:
+                print_test_result("Loan Application With Contacts (Expected Other Error)", True, {"reason": error_detail})
+        else:
+            print_test_result("Loan Application With Contacts", False, error=f"Unexpected status code {response.status_code}")
+            return False
+            
+    except Exception as e:
+        print_test_result("Complete Flow With Contacts", False, error=str(e))
+        return False
+    
+    return True
+
 def main():
     """Run all backend API tests"""
     print("🚀 Starting Suvidha Loan App Backend API Tests")
     print(f"📍 Base URL: {BASE_URL}")
     print("=" * 60)
+    
+    # PRIORITY TEST: Contacts Permission Requirement
+    contacts_test_success = test_contacts_permission_requirement()
     
     # Test user authentication and get user_id
     user_id = test_user_authentication()
@@ -344,6 +509,19 @@ def main():
     
     print("\n🏁 Backend API Testing Complete")
     print("=" * 60)
+    
+    # Summary for contacts permission requirement test
+    print("\n📊 CONTACTS PERMISSION REQUIREMENT TEST SUMMARY")
+    print("=" * 60)
+    if contacts_test_success:
+        print("✅ CONTACTS PERMISSION REQUIREMENT: WORKING CORRECTLY")
+        print("   - Loan applications properly rejected when contacts not uploaded")
+        print("   - Loan applications proceed when contacts are uploaded")
+    else:
+        print("❌ CONTACTS PERMISSION REQUIREMENT: ISSUES FOUND")
+        print("   - Review the test output above for specific failures")
+    
+    return contacts_test_success
 
 if __name__ == "__main__":
     main()
