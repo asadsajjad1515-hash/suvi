@@ -388,11 +388,20 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "App Route Handling"
+    - "User Registration Flow"
+    - "User Login Flow" 
+    - "Dashboard Screen"
+    - "Loan Application Screen"
+    - "Bottom Tab Navigation"
+    - "Profile Screen"
   stuck_tasks: []
   test_all: true
-  test_priority: "completed"
+  test_priority: "high_first"
 
 agent_communication:
     - agent: "testing"
       message: "Completed comprehensive backend API testing. All 15 API endpoints tested successfully. Backend is fully functional with proper MongoDB integration, error handling, and data validation. All APIs return appropriate HTTP status codes and JSON responses. Database operations (create, read, update) working correctly across all collections (users, loans, kyc, bank_details, contacts). No critical issues found."
+    - agent: "testing"
+      message: "Starting frontend mobile UI testing for Suvidha loan app. Will test complete user flow: registration, login, dashboard, loan application, navigation, and profile screens using mobile viewport (390x844). Focus on critical user journey and UI interactions."
